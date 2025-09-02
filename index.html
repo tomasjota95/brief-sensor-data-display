@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Water Level Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    /* --- Global --- */
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background-color: #f5f7fa;
+      color: #2c3e50;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* --- Dark theme --- */
+    body.dark-theme {
+      background-color: #1e272e;
+      color: #ecf0f1;
+    }
+    body.dark-theme .sidebar {
+      background: #11181f;
+    }
+    body.dark-theme .nav a {
+      color: #bdc3c7;
+    }
+    body.dark-theme .nav a:hover,
+    body.dark-theme .nav a.active {
+      background: #2c3e50;
+    }
+    body.dark-theme .card {
+      background: #2c3e50;
+      color: #ecf0f1;
+    }
+
+    /* --- Sidebar --- */
+    .sidebar {
+      width: 220px;
+      background: #2c3e50;
+      color: #ecf0f1;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 0;
+      transition: background 0.3s;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .nav {
+      flex-grow: 1;
+    }
+
+    .nav a {
+      display: block;
+      padding: 0.8rem 1.5rem;
+      color: #ecf0f1;
+      text-decoration: none;
+      transition: background 0.3s;
+      font-size: 0.95rem;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: #34495e;
+    }
+
+    /* --- Main content --- */
+    .main {
+      flex-grow: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    /* --- Cards --- */
+    .card {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #2980b9;
+      margin: 0.5rem 0;
+    }
+
+    .progress-container {
+      background-color: #eaeef3;
+      border-radius: 1rem;
+      overflow: hidden;
+      height: 18px;
+      margin: 1rem 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3498db, #2ecc71);
+      transition: width 0.6s ease;
+    }
+
+    .timestamp {
+      font-size: 0.8rem;
+      color: #7f8c8d;
+    }
+
+    /* --- Profile section --- */
+    .profile-info p {
+      margin: 0.4rem 0;
+      font-size: 0.95rem;
+    }
+
+    .highlight {
+      font-weight: bold;
+    }
+
+    /* --- Settings section --- */
+    .settings-option {
+      margin: 1rem 0;
+    }
+    .settings-option label {
+      margin-right: 0.5rem;
+      font-weight: 500;
+    }
+    select {
+      padding: 0.4rem;
+      border-radius: 0.4rem;
+      border: 1px solid #bdc3c7;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Client Portal</h2>
+    <div class="nav">
+      <a href="#" class="active" data-section="overview">Overview</a>
+      <a href="#" data-section="sensor1">Sensor 1</a>
+      <a href="#" data-section="sensor2">Sensor 2</a>
+      <a href="#" data-section="sensor3">Sensor 3</a>
+      <a href="#" data-section="profile">Profile</a>
+      <a href="#" data-section="settings">Settings</a>
+      <a href="#" data-section="logout">Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main" id="mainContent"></div>
+
+  <script>
+    // Fake data
+    const clientInfo = {
+      name: "Acme Water Solutions",
+      subscription: "Premium Plan",
+      email: "contact@acmewater.com"
+    };
+
+    function createSensorCard(id, value) {
+      return `
+        <div class="card">
+          <div class="title">Sensor ${id}</div>
+          <div class="value">${value}%</div>
+          <div class="progress-container">
+            <div class="progress-bar" style="width:${value}%"></div>
+          </div>
+          <div class="timestamp">Last updated: ${new Date().toLocaleTimeString()}</div>
+        </div>
+      `;
+    }
+
+    function loadSection(section) {
+      const main = document.getElementById("mainContent");
+      main.innerHTML = "";
+
+      if (section === "overview") {
+        main.innerHTML = `
+          <div class="title">Overview</div>
+          <div class="card">
+            <p><span class="highlight">Client:</span> ${clientInfo.name}</p>
+            <p><span class="highlight">Subscription:</span> ${clientInfo.subscription}</p>
+          </div>
+          ${createSensorCard(1, Math.floor(Math.random() * 101))}
+          ${createSensorCard(2, Math.floor(Math.random() * 101))}
+          ${createSensorCard(3, Math.floor(Math.random() * 101))}
+        `;
+      }
+      else if (section.startsWith("sensor")) {
+        const sensorId = section.replace("sensor", "");
+        main.innerHTML = `
+          <div class="title">Sensor ${sensorId}</div>
+          ${createSensorCard(sensorId, Math.floor(Math.random() * 101))}
+        `;
+      }
+      else if (section === "profile") {
+        main.innerHTML = `
+          <div class="title">Profile</div>
+          <div class="card profile-info">
+            <p><span class="highlight">Name:</span> ${clientInfo.name}</p>
+            <p><span class="highlight">Email:</span> ${clientInfo.email}</p>
+            <p><span class="highlight">Subscription:</span> ${clientInfo.subscription}</p>
+          </div>
+        `;
+      }
+      else if (section === "settings") {
+        main.innerHTML = `
+          <div class="title">Settings</div>
+          <div class="card">
+            <div class="settings-option">
+              <label for="themeSelect">Theme:</label>
+              <select id="themeSelect">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        // Set current theme in dropdown
+        const themeSelect = document.getElementById("themeSelect");
+        themeSelect.value = document.body.classList.contains("dark-theme") ? "dark" : "light";
+
+        themeSelect.addEventListener("change", e => {
+          if (e.target.value === "dark") {
+            document.body.classList.add("dark-theme");
+          } else {
+            document.body.classList.remove("dark-theme");
+          }
+        });
+      }
+      else if (section === "logout") {
+        main.innerHTML = `
+          <div class="title">Logout</div>
+          <div class="card">You have been logged out (demo).</div>
+        `;
+      }
+    }
+
+    // Navigation click
+    document.querySelectorAll(".nav a").forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        document.querySelectorAll(".nav a").forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+        loadSection(link.dataset.section);
+      });
+    });
+
+    // Load default
+    loadSection("overview");
+  </script>
+</body>
+</html>
